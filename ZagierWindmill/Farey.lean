@@ -4,6 +4,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Logic.Function.Iterate
 import Mathlib.Data.Nat.ModEq
+import Mathlib.Data.Finset.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Filter
 import Mathlib.Data.Finset.Range
@@ -55,7 +56,7 @@ theorem T1_simple (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (Q : ℤ × ℤ × �
     (hs : simple Q) (hd : disc Q = n) : simple (phi Q) := by
   obtain ⟨A, B, C⟩ := Q
   obtain ⟨hA, hC⟩ := hs
-  simp only [simple] at hA hC
+  simp only at hA hC
   unfold disc at hd
   simp only at hd
   unfold simple phi
@@ -97,6 +98,7 @@ theorem T3_comm (Q : ℤ × ℤ × ℤ) (h : Q.1 + Q.2.1 + Q.2.2 ≠ 0) :
 theorem T4_windmill_farey (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 = 1)
     (x y z : ℤ) (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (hxyz : x ^ 2 + 4 * y * z = n) :
     toForm (g (x, y, z)) = rep (phi (toForm (x, y, z))) := by
+  have _ := hz
   have e1 : x ≠ z - y := by
     intro h
     exact hn (x + 2 * y) (by subst h; rw [← hxyz]; ring)
@@ -237,7 +239,7 @@ theorem B2_left (Q : ℤ × ℤ × ℤ) (hs : simple Q) : phiInv (phi Q) = Q := 
   simp only at hs
   obtain ⟨hA, hC⟩ := hs
   unfold phi phiInv
-  split_ifs <;> (try dsimp only at *) <;> (try split_ifs) <;> (try dsimp only at *) <;>
+  split_ifs <;> (try dsimp only at *) <;>
     (try simp only [Prod.mk.injEq, true_and, and_true]) <;> omega
 
 lemma B_ne_AC (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (Q : ℤ × ℤ × ℤ) (hd : disc Q = n) :
@@ -257,7 +259,7 @@ theorem B2_right (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (Q : ℤ × ℤ × �
   simp only at hs hne
   obtain ⟨hA, hC⟩ := hs
   unfold phi phiInv
-  split_ifs <;> (try dsimp only at *) <;> (try split_ifs) <;> (try dsimp only at *) <;>
+  split_ifs <;> (try dsimp only at *) <;>
     (try simp only [Prod.mk.injEq, true_and, and_true]) <;> omega
 
 theorem B2_disc (Q : ℤ × ℤ × ℤ) : disc (phiInv Q) = disc Q := by
@@ -273,8 +275,7 @@ theorem B2_simple (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (Q : ℤ × ℤ × �
   simp only at hs hne
   obtain ⟨hA, hC⟩ := hs
   unfold simple phiInv
-  split_ifs <;> (try dsimp only at *) <;> (try split_ifs) <;> (try dsimp only at *) <;>
-    (try simp only [Prod.mk.injEq, true_and, and_true]) <;> omega
+  split_ifs <;> (try dsimp only at *) <;> omega
 
 /-! ### B3: `g` inyectiva en `S(n)` -/
 
@@ -311,7 +312,7 @@ theorem windmill_windmill (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 
   obtain ⟨hx, hy, hz, he⟩ := ht
   simp only at hx hy hz he e1 e2
   unfold windmill
-  split_ifs <;> (try dsimp only at *) <;> (try split_ifs) <;> (try dsimp only at *) <;>
+  split_ifs <;> (try dsimp only at *) <;>
     (try simp only [Prod.mk.injEq, true_and, and_true]) <;> omega
 
 theorem tau_tau (t : ℤ × ℤ × ℤ) : tau (tau t) = t := by
@@ -739,18 +740,18 @@ lemma sRow_mem (n x : ℕ) (z : ℤ × ℤ × ℤ) :
         z = ((x : ℤ), (y : ℤ), (((n - x * x) / 4 / y : ℕ) : ℤ)) := by
   unfold sRow
   by_cases hc : x % 2 = 1 ∧ x * x < n
-  · rw [if_pos hc, List.mem_filterMap]
+  · rw [ite_eq_left_of_eq_true _ _ (eq_true hc), List.mem_filterMap]
     constructor
     · rintro ⟨y, hy, h⟩
       rw [List.mem_range'_1] at hy
       by_cases hd : ((n - x * x) / 4) % y = 0
-      · rw [if_pos hd] at h
+      · rw [ite_eq_left_of_eq_true _ _ (eq_true hd)] at h
         exact ⟨hc.1, hc.2, y, hy, hd, (Option.some.inj h).symm⟩
-      · rw [if_neg hd] at h
+      · rw [ite_eq_right_of_eq_false _ _ (eq_false hd)] at h
         exact absurd h (by simp)
     · rintro ⟨_, _, y, hy, hd, rfl⟩
-      exact ⟨y, List.mem_range'_1.2 hy, by rw [if_pos hd]⟩
-  · rw [if_neg hc]
+      exact ⟨y, List.mem_range'_1.2 hy, by rw [ite_eq_left_of_eq_true _ _ (eq_true hd)]⟩
+  · rw [ite_eq_right_of_eq_false _ _ (eq_false hc)]
     simp only [List.not_mem_nil, false_iff]
     intro h
     exact hc ⟨h.1, h.2.1⟩
