@@ -122,7 +122,7 @@ lemma toForm_tau (t : ℤ × ℤ × ℤ) : toForm (tau t) = iota (opp (toForm t)
   obtain ⟨x, y, z⟩ := t
   simp [toForm, tau, iota, opp]
 
-/-- **Corolario `cor:special` (i)⇔(iii) en formas**: para `t ∈ S(n)`, la órbita de `t` contiene
+/-- **Corolario `cor:special` (ii)⇔(iii) en formas**: para `t ∈ S(n)`, la órbita de `t` contiene
 `τ t` si y solo si la forma opuesta `[A, -B, C]` de `Q_t = [A, B, C]` (clase `𝒜⁻¹`) es
 `SL₂(ℤ)`-equivalente a `Q_t` o a `ι Q_t` (es decir `𝒜⁻¹ ∈ {𝒜, Θ𝒜}`). -/
 theorem cor_special_orbit (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 = 1)
@@ -399,8 +399,9 @@ lemma InS_ofForm (n : ℤ) (S : ℤ × ℤ × ℤ) (hs : simple S) (hd : disc S 
   show B ^ 2 + 4 * A * (-C) = n
   linarith
 
-/-- **`lem:cz` (toda clase corta `Σ(n)`)**: para toda forma `Q` de discriminante `n` existe
-`t' ∈ S(n)` con `Q_{t'}` equivalente a `Q` o a `ι Q` (`rep` elige entre `R` y `ι R`). -/
+/-- **Todo par `{𝒜, Θ𝒜}` corta `S(n)`**: para toda forma `Q` de discriminante `n` existe
+`t' ∈ S(n)` con `Q_{t'}` equivalente a `Q` o a `ι Q` (`rep` elige entre `R` y `ι R`).  Esto NO es
+`lem:cz` literal; lo literal de `lem:cz` («toda clase corta `Σ(n)`») es `exists_simple_equiv`. -/
 theorem exists_InS_equiv {n : ℤ} (hn : ¬ IsSquare n) (hpos : 0 < n) (h4 : n % 4 = 1)
     (Q : ℤ × ℤ × ℤ) (hd : disc Q = n) :
     ∃ t' : ℤ × ℤ × ℤ, InS n t' ∧
@@ -432,8 +433,47 @@ theorem exists_InS_equiv {n : ℤ} (hn : ¬ IsSquare n) (hpos : 0 < n) (h4 : n %
 
 end PhaseI
 
+/-! ## Fase J: el espejo en el `Φ`-ciclo y positividad del periodo -/
+
+/-- El espejo `ι Q_t` está en el `Φ`-ciclo de `Q_t` si y solo si `ι Q_t ∼ Q_t` (`Θ𝒜 = 𝒜`). -/
+theorem mirror_on_cycle_iff (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 = 1)
+    (t : ℤ × ℤ × ℤ) (ht : InS n t) :
+    (∃ j : ℕ, phi^[j] (toForm t) = iota (toForm t)) ↔
+      ∃ a b c d : ℤ, a * d - b * c = 1 ∧ iota (toForm t) = act (toForm t) a b c d := by
+  have _ := h4
+  have hn' : ¬ IsSquare n := fun ⟨r, hr⟩ => hn r (by rw [hr]; ring)
+  obtain ⟨hs, hd, hb⟩ := toForm_props n t ht
+  constructor
+  · rintro ⟨j, hj⟩
+    obtain ⟨a, b, c, d, hdet, he⟩ := phi_iter_equiv (toForm t) j
+    exact ⟨a, b, c, d, hdet, hj.symm.trans he⟩
+  · intro h
+    exact C3 hn' (toForm t) (iota (toForm t)) hs hd (T2_simple _ hs)
+      ((T2_disc _).trans hd) h
+
+/-- Variante con `[-A, B, -C]`: el espejo está en el `Φ`-ciclo si y solo si `Q_t ∼ [-A, B, -C]`. -/
+theorem mirror_on_cycle_iff_neg (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 = 1)
+    (t : ℤ × ℤ × ℤ) (ht : InS n t) :
+    (∃ j : ℕ, phi^[j] (toForm t) = iota (toForm t)) ↔
+      ∃ a b c d : ℤ, a * d - b * c = 1 ∧
+        toForm t = act (-(toForm t).1, (toForm t).2.1, -(toForm t).2.2) a b c d := by
+  rw [mirror_on_cycle_iff n hn h4 t ht, iota_equiv_iff (toForm t) (toForm t)]
+  exact equiv_iota_neg (toForm t) (toForm t)
+
+/-- El `Φ`-periodo mínimo de `Q_t` es positivo. -/
+theorem phi_period_pos (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 = 1)
+    (t : ℤ × ℤ × ℤ) (ht : InS n t) : 0 < Function.minimalPeriod phi (toForm t) := by
+  have _ := h4
+  have hn' : ¬ IsSquare n := fun ⟨r, hr⟩ => hn r (by rw [hr]; ring)
+  obtain ⟨hs, hd, hb⟩ := toForm_props n t ht
+  obtain ⟨N, hNpos, hN⟩ := phi_periodic hn' (toForm t) hs hd
+  exact Function.minimalPeriod_pos_of_mem_periodicPts ⟨N, hNpos, hN⟩
+
 end WindmillBridge
 
+#print axioms WindmillBridge.mirror_on_cycle_iff
+#print axioms WindmillBridge.mirror_on_cycle_iff_neg
+#print axioms WindmillBridge.phi_period_pos
 #print axioms WindmillBridge.exists_simple_equiv
 #print axioms WindmillBridge.exists_InS_equiv
 #print axioms WindmillBridge.cor_special_fixed
