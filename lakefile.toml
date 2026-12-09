@@ -1,0 +1,10 @@
+name = "ZagierWindmill"
+defaultTargets = ["ZagierWindmill"]
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "f98bd9c3c208db35fc8f57a4d28b8c152fb83008"
+
+[[lean_lib]]
+name = "ZagierWindmill"
