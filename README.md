@@ -4,7 +4,7 @@ Lean 4 formalization accompanying the note *Zagier's windmill counts classes of 
 
 Setting: `n ≡ 1 (mod 4)` a positive non-square, `S(n) = {(x,y,z) ∈ ℤ_{>0}^3 : x² + 4yz = n}`, `ω` Zagier's windmill, `τ(x,y,z) = (x,z,y)`, `g = ω ∘ τ`. A point `t = (x,y,z)` is sent to the form `toForm t = [y, x, -z]` (triples `(A,B,C)` stand for `A u² + B u v + C v²`). `phi` is the Farey map on simple forms (`A > 0 > C`), `iota` the mirror, `rep` picks the representative with `B > 0`.
 
-All statements are over `ℤ × ℤ × ℤ`, with `n` assumed non-square in the form `∀ k : ℤ, k ^ 2 ≠ n` (module `Farey`, and `Orbits` for the orbit statements) or `¬ IsSquare n` (module `Bridge`, and `Orbits` for the two statements on classes, which also assume `0 < n`). The only axioms used are `propext`, `Classical.choice`, `Quot.sound` (checked with `#print axioms` at the end of each module). No `sorry`, no `native_decide` (the finite checks use `decide +kernel`).
+All statements are over `ℤ × ℤ × ℤ`, with `n` assumed non-square in the form `∀ k : ℤ, k ^ 2 ≠ n` (module `Farey`, `Lengths`, and `Orbits` for the orbit statements) or `¬ IsSquare n` (module `Bridge`, and `Orbits` for the two statements on classes, which also assume `0 < n`). The only axioms used are `propext`, `Classical.choice`, `Quot.sound` (checked with `#print axioms` at the end of each module). No `sorry`, no `native_decide` (the finite checks use `decide +kernel`).
 
 ## What is proved
 
@@ -59,7 +59,18 @@ Module `ZagierWindmill/Orbits.lean` (namespace `WindmillBridge`; imports `Bridge
 | `cor_special_fixed`, `cor_special_orbit`, `cor_special_full` | the orbit of `t` contains a fixed point of `τ` or `ω` iff it contains `τ t` iff `[A, -B, C]` is equivalent to `Q_t` or to `iota Q_t` | Corollary 10 |
 | `exists_simple_equiv`, `exists_InS_equiv` | every form of positive non-square discriminant `n` is equivalent to a simple form; every pair of classes `{𝒜, Θ𝒜}` contains some `Q_{t'}` with `t' ∈ S(n)` | used in Lemma 2 and Theorem 6 |
 
-Not formalized: the translation from classes of forms to `Pic(𝒪_{n/d²})` (class numbers, `Pic[2]`), which the note takes from the literature, and the sign clause of Corollary 9.
+Module `ZagierWindmill/Lengths.lean` (namespace `WindmillLengths`; imports `Orbits`). For a simple form `Q = [A, B, C]` of non-square discriminant `n`, `alpha Q = (B + √n)/(2A)`; `cfQuot Q = ⌊(B + ⌊√n⌋)/(2A)⌋` and `cfStep Q = iota (Q(X - aY, Y))` with `a = cfQuot Q` are, in integers, the partial quotient and the step of the ordinary continued fraction of `alpha Q`.
+
+| Lean name | Statement (one line) | Note |
+|---|---|---|
+| `cfQuot_eq_floor`, `alpha_cfStep` | `cfQuot Q = ⌊alpha Q⌋` and `alpha (cfStep Q) = 1 / (alpha Q - cfQuot Q)` | Corollary 12(b), setting |
+| `cfQuot_spec`, `cfQuot_eq_of` | `cfQuot Q` is the unique `a ≥ 0` with `Q(a, -1) < 0 < Q(a + 1, -1)` | |
+| `phiInv_block` | `phiInv^[cfQuot Q] Q = iota (cfStep Q)`: one partial quotient is a block of `x ↦ x - 1` steps of `Φ_CZ` | proof of Corollary 12(b) |
+| `lengths_cf`, `lengths_cf_even`, `lengths_cf_odd` | if `Q` is a periodic point of `cfStep` of minimal period `r`, the minimal period of `phi` at `Q` is `Σ_{j<r} cfQuot (cfStep^[j] Q)` for `r` even and twice that for `r` odd | Corollary 12(b) |
+| `cfStep_eventually_periodic`, `lengths_cf_eventually` | for any simple `Q` some `cfStep^[k] Q` is periodic, and the formula holds with the period read from `cfStep^[k] Q` | Corollary 12(b), any simple `Q` |
+| `ex229_principal`, `ex229_seven` | `[1, 15, -1]` (period `(15)`) has `phi`-period 30; `[3, 11, -9]` (period `(4, 2, 1)`) has `phi`-period 14 | example after Corollary 12 |
+
+Not formalized: the translation from classes of forms to `Pic(𝒪_{n/d²})` (class numbers, `Pic[2]`), which the note takes from the literature, and the sign clause of Corollary 9. In Corollary 12(b) the period `r` is the minimal period of the complete quotients (`cfStep`); that it equals the minimal period of the sequence of partial quotients is the classical uniqueness of continued fraction expansions, not formalized here. Corollary 12(a) (the "minus" continued fraction) is not formalized.
 
 ## Dependencies
 
