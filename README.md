@@ -4,7 +4,7 @@ Lean 4 formalization accompanying the note *Zagier's windmill counts classes of 
 
 Setting: `n ≡ 1 (mod 4)` a positive non-square, `S(n) = {(x,y,z) ∈ ℤ_{>0}^3 : x² + 4yz = n}`, `ω` Zagier's windmill, `τ(x,y,z) = (x,z,y)`, `g = ω ∘ τ`. A point `t = (x,y,z)` is sent to the form `toForm t = [y, x, -z]` (triples `(A,B,C)` stand for `A u² + B u v + C v²`). `phi` is the Farey map on simple forms (`A > 0 > C`), `iota` the mirror, `rep` picks the representative with `B > 0`.
 
-All statements are over `ℤ × ℤ × ℤ`, with `n` assumed non-square in the form `∀ k : ℤ, k ^ 2 ≠ n` (module `Farey`) or `¬ IsSquare n` (module `Bridge`). The only axioms used are `propext`, `Classical.choice`, `Quot.sound` (checked with `#print axioms` at the end of each module). No `sorry`, no `native_decide` (the finite checks use `decide +kernel`).
+All statements are over `ℤ × ℤ × ℤ`, with `n` assumed non-square in the form `∀ k : ℤ, k ^ 2 ≠ n` (module `Farey`, and `Orbits` for the orbit statements) or `¬ IsSquare n` (module `Bridge`, and `Orbits` for the two statements on classes, which also assume `0 < n`). The only axioms used are `propext`, `Classical.choice`, `Quot.sound` (checked with `#print axioms` at the end of each module). No `sorry`, no `native_decide` (the finite checks use `decide +kernel`).
 
 ## What is proved
 
@@ -48,6 +48,18 @@ theorem Cor9_hard (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 = 1) (t 
 
 Together with `B6_cor9` this gives Corollary 9: `t ∈ S(n)` is on the orbit of `(1, 1, (n-1)/4)` iff `[y, x, -z]` represents `1` or `-1`.
 
+Module `ZagierWindmill/Orbits.lean` (namespace `WindmillBridge`; imports `Bridge`). Here `𝒜` is the `SL₂(ℤ)`-class of `Q_t = toForm t`; by Lemma 3 the class of `iota Q_t` is `Θ𝒜`, the class of `[-A, B, -C]`.
+
+| Lean name | Statement (one line) | Note |
+|---|---|---|
+| `thm_main_orbit`, `thm_main_orbit_neg` | `t, t'` are in the same `g`-orbit iff `Q_{t'}` is `SL₂(ℤ)`-equivalent to `Q_t` or to `iota Q_t` (equivalently, to `[-A, B, -C]`) | Theorem 6, first sentence |
+| `G_lengths_half`, `G_lengths_same` | if `iota Q_t` lies on the `phi`-cycle of `Q_t`, the minimal period of `phi` at `Q_t` is twice that of `g` at `t`, and `phi^[j] Q_t = iota Q_t` iff `j ≡ M (mod L)` (the mirror is the half-turn); otherwise the two periods are equal | Theorem 6 (orbit lengths), Remark 7 |
+| `mirror_on_cycle_iff`, `mirror_on_cycle_iff_neg`, `phi_period_pos` | `iota Q_t` lies on the `phi`-cycle of `Q_t` iff `iota Q_t` (equivalently `[-A, B, -C]`) is equivalent to `Q_t`, i.e. iff `Θ𝒜 = 𝒜`; the period of `phi` at `Q_t` is positive | Theorem 6 (links the length statements to `Θ𝒜 = 𝒜`) |
+| `cor_special_fixed`, `cor_special_orbit`, `cor_special_full` | the orbit of `t` contains a fixed point of `τ` or `ω` iff it contains `τ t` iff `[A, -B, C]` is equivalent to `Q_t` or to `iota Q_t` | Corollary 10 |
+| `exists_simple_equiv`, `exists_InS_equiv` | every form of positive non-square discriminant `n` is equivalent to a simple form; every pair of classes `{𝒜, Θ𝒜}` contains some `Q_{t'}` with `t' ∈ S(n)` | used in Lemma 2 and Theorem 6 |
+
+Not formalized: the translation from classes of forms to `Pic(𝒪_{n/d²})` (class numbers, `Pic[2]`), which the note takes from the literature, and the sign clause of Corollary 9.
+
 ## Dependencies
 
 - [TauCeti](https://github.com/TauCetiProject/TauCeti), commit `f98bd9c3c208db35fc8f57a4d28b8c152fb83008`, Apache 2.0. The reduction theory of indefinite forms (`TauCeti.NumberTheory.BinaryQuadraticForm.IndefiniteReduction`: Gauss reduction step, `reductionPerm`, `sameCycle_reductionPerm_of_smul_eq`) is TauCeti's; it is used here, not reproved.
@@ -70,12 +82,13 @@ name = "TauCeti"
 path = "../path/to/TauCeti"
 ```
 
-and, to reuse the clone's Mathlib, add `packagesDir = "../path/to/TauCeti/.lake/packages"`. Then `lake -f lakefile.local.toml build ZagierWindmill`.
+and, to reuse the clone's Mathlib, add `packagesDir = "../path/to/TauCeti/.lake/packages"`. Lake also needs a `lake-manifest.json` whose TauCeti entry is the local path (the committed manifest pins the git revision); keep a copy of the committed one and restore it afterwards. Then `lake -f lakefile.local.toml build ZagierWindmill`.
 
 ## Notes
 
 - Comments and docstrings in the sources are in Spanish.
-- `Farey.lean` was developed on Lean 4.35 with concrete Mathlib imports and compiles unchanged on 4.37; the build prints linter warnings (unused `try`, a deprecated `if_pos`), no errors.
+- `Farey.lean` was developed on Lean 4.35 with concrete Mathlib imports and compiles unchanged on 4.37; there the build prints linter warnings (some `try` that do nothing on 4.37, deprecations in `Bridge`), no errors.
+- A fresh clone with the committed manifest was built from scratch (TauCeti and Mathlib fetched by git, Mathlib's cache): 0 errors, standard axioms only.
 
 ## License
 
