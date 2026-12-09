@@ -469,8 +469,85 @@ theorem phi_period_pos (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 = 1
   obtain ⟨N, hNpos, hN⟩ := phi_periodic hn' (toForm t) hs hd
   exact Function.minimalPeriod_pos_of_mem_periodicPts ⟨N, hNpos, hN⟩
 
+/-! ## Fase K: Lema 1 (`lem:dict`, diccionario)
+
+`Σ(n) = {Q | simple Q ∧ disc Q = n}`, `Σ⁺(n) = {Q ∈ Σ(n) | B > 0}`.  Las igualdades
+`ofForm (toForm t) = t` y `toForm (ofForm Q) = Q` son `WindmillFarey.ofForm_toForm` y
+`WindmillFarey.toForm_ofForm`. -/
+
+/-- `Q_t` está en `Σ⁺(n)` para `t ∈ S(n)`. -/
+theorem dict_toForm (n : ℤ) (t : ℤ × ℤ × ℤ) (ht : InS n t) :
+    simple (toForm t) ∧ disc (toForm t) = n ∧ 0 < (toForm t).2.1 :=
+  toForm_props n t ht
+
+/-- La inversa `[A, B, C] ↦ (B, A, -C)` lleva `Σ⁺(n)` en `S(n)`. -/
+theorem dict_ofForm (n : ℤ) (S : ℤ × ℤ × ℤ) (hs : simple S) (hd : disc S = n)
+    (hb : 0 < S.2.1) : InS n (ofForm S) :=
+  InS_ofForm n S hs hd hb
+
+/-- `t ↦ Q_t` es una biyección de `S(n)` sobre `Σ⁺(n)`. -/
+theorem dict_bij (n : ℤ) :
+    Set.BijOn toForm {t : ℤ × ℤ × ℤ | InS n t}
+      {Q : ℤ × ℤ × ℤ | simple Q ∧ disc Q = n ∧ 0 < Q.2.1} := by
+  refine ⟨fun t ht => dict_toForm n t ht, ?_, ?_⟩
+  · intro a _ b _ h
+    have h2 := congrArg ofForm h
+    rwa [ofForm_toForm, ofForm_toForm] at h2
+  · intro Q hQ
+    obtain ⟨hs, hd, hb⟩ := hQ
+    exact ⟨ofForm Q, dict_ofForm n Q hs hd hb, toForm_ofForm Q⟩
+
+/-- `ι` conserva `Σ(n)` y es una involución. -/
+theorem dict_iota_maps (n : ℤ) (Q : ℤ × ℤ × ℤ) (hs : simple Q) (hd : disc Q = n) :
+    simple (iota Q) ∧ disc (iota Q) = n ∧ iota (iota Q) = Q :=
+  ⟨T2_simple Q hs, (T2_disc Q).trans hd, T2_invol Q⟩
+
+/-- `ι` no tiene puntos fijos en `Σ(n)` (`B ≠ 0` porque `n ≡ 1 mod 4`). -/
+theorem dict_iota_no_fixed (n : ℤ) (h4 : n % 4 = 1) (Q : ℤ × ℤ × ℤ) (hd : disc Q = n) :
+    iota Q ≠ Q :=
+  T2_ne Q (B_ne_zero n h4 Q hd)
+
+/-- `Σ(n) = Σ⁺(n) ⊔ ι Σ⁺(n)` (unión disjunta). -/
+theorem dict_split (n : ℤ) (h4 : n % 4 = 1) :
+    {Q : ℤ × ℤ × ℤ | simple Q ∧ disc Q = n} =
+      {Q : ℤ × ℤ × ℤ | simple Q ∧ disc Q = n ∧ 0 < Q.2.1} ∪
+        iota '' {Q : ℤ × ℤ × ℤ | simple Q ∧ disc Q = n ∧ 0 < Q.2.1} ∧
+    Disjoint {Q : ℤ × ℤ × ℤ | simple Q ∧ disc Q = n ∧ 0 < Q.2.1}
+      (iota '' {Q : ℤ × ℤ × ℤ | simple Q ∧ disc Q = n ∧ 0 < Q.2.1}) := by
+  constructor
+  · ext Q
+    constructor
+    · rintro ⟨hs, hd⟩
+      by_cases hb : 0 < Q.2.1
+      · exact Or.inl ⟨hs, hd, hb⟩
+      · right
+        have hB := B_ne_zero n h4 Q hd
+        refine ⟨iota Q, ⟨T2_simple Q hs, (T2_disc Q).trans hd, ?_⟩, T2_invol Q⟩
+        show (0 : ℤ) < -Q.2.1
+        omega
+    · rintro (⟨hs, hd, hb⟩ | ⟨P, ⟨hs, hd, hb⟩, rfl⟩)
+      · exact ⟨hs, hd⟩
+      · exact ⟨T2_simple P hs, (T2_disc P).trans hd⟩
+  · rw [Set.disjoint_left]
+    rintro Q ⟨_, _, hb⟩ ⟨P, ⟨_, _, hP⟩, rfl⟩
+    have h2 : (iota P).2.1 = -P.2.1 := rfl
+    omega
+
+/-- `A + B + C ≠ 0` para toda forma de discriminante no cuadrado. -/
+theorem dict_sum_ne (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (Q : ℤ × ℤ × ℤ) (hd : disc Q = n) :
+    Q.1 + Q.2.1 + Q.2.2 ≠ 0 := by
+  intro h0
+  exact hn (Q.1 - Q.2.2) ((disc_of_sum_zero h0).symm.trans hd)
+
 end WindmillBridge
 
+#print axioms WindmillBridge.dict_toForm
+#print axioms WindmillBridge.dict_ofForm
+#print axioms WindmillBridge.dict_bij
+#print axioms WindmillBridge.dict_iota_maps
+#print axioms WindmillBridge.dict_iota_no_fixed
+#print axioms WindmillBridge.dict_split
+#print axioms WindmillBridge.dict_sum_ne
 #print axioms WindmillBridge.mirror_on_cycle_iff
 #print axioms WindmillBridge.mirror_on_cycle_iff_neg
 #print axioms WindmillBridge.phi_period_pos
