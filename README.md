@@ -52,6 +52,7 @@ Module `ZagierWindmill/Orbits.lean` (namespace `WindmillBridge`; imports `Bridge
 
 | Lean name | Statement (one line) | Note |
 |---|---|---|
+| `dict_toForm`, `dict_ofForm`, `dict_bij`, `dict_iota_maps`, `dict_iota_no_fixed`, `dict_split`, `dict_sum_ne` | `toForm` is a bijection from `S(n)` onto the simple forms of discriminant `n` with `B > 0`; `iota` is a fixed-point-free involution of the simple forms, which split as those with `B > 0` and their mirrors; `A + B + C ≠ 0` | Lemma 1 |
 | `thm_main_orbit`, `thm_main_orbit_neg` | `t, t'` are in the same `g`-orbit iff `Q_{t'}` is `SL₂(ℤ)`-equivalent to `Q_t` or to `iota Q_t` (equivalently, to `[-A, B, -C]`) | Theorem 6, first sentence |
 | `G_lengths_half`, `G_lengths_same` | if `iota Q_t` lies on the `phi`-cycle of `Q_t`, the minimal period of `phi` at `Q_t` is twice that of `g` at `t`, and `phi^[j] Q_t = iota Q_t` iff `j ≡ M (mod L)` (the mirror is the half-turn); otherwise the two periods are equal | Theorem 6 (orbit lengths), Remark 7 |
 | `mirror_on_cycle_iff`, `mirror_on_cycle_iff_neg`, `phi_period_pos` | `iota Q_t` lies on the `phi`-cycle of `Q_t` iff `iota Q_t` (equivalently `[-A, B, -C]`) is equivalent to `Q_t`, i.e. iff `Θ𝒜 = 𝒜`; the period of `phi` at `Q_t` is positive | Theorem 6 (links the length statements to `Θ𝒜 = 𝒜`) |
