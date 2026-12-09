@@ -33,7 +33,7 @@ lemma equiv_iota_neg (Q Q' : ℤ × ℤ × ℤ) :
     rw [← hinv, act_comp] at he
     exact ⟨0 * a + -1 * c, 0 * b + -1 * d, -(-1) * a + 0 * c, -(-1) * b + 0 * d, by linarith, he⟩
 
-/-- **Teorema principal, primera parte** (nota, `thm:main`): `t, t' ∈ S(n)` están en la misma
+/-- **Teorema principal, primera parte** (nota, Teorema 6): `t, t' ∈ S(n)` están en la misma
 `g`-órbita si y solo si `Q_{t'}` es `SL₂(ℤ)`-equivalente a `Q_t` o a `ι Q_t`. -/
 theorem thm_main_orbit (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 = 1)
     (t t' : ℤ × ℤ × ℤ) (ht : InS n t) (ht' : InS n t') :
@@ -94,7 +94,7 @@ theorem thm_main_orbit_neg (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4
   rw [thm_main_orbit n hn h4 t t' ht ht']
   exact or_congr_right (equiv_iota_neg (toForm t) (toForm t'))
 
-/-! ## Fase F: Corolario `cor:special`, en el lenguaje de formas -/
+/-! ## Fase F: Corolario 10, en el lenguaje de formas -/
 
 /-- La forma opuesta `[A, -B, C]` (clase inversa `𝒜⁻¹`). -/
 def opp (Q : ℤ × ℤ × ℤ) : ℤ × ℤ × ℤ := (Q.1, -Q.2.1, Q.2.2)
@@ -122,7 +122,7 @@ lemma toForm_tau (t : ℤ × ℤ × ℤ) : toForm (tau t) = iota (opp (toForm t)
   obtain ⟨x, y, z⟩ := t
   simp [toForm, tau, iota, opp]
 
-/-- **Corolario `cor:special` (ii)⇔(iii) en formas**: para `t ∈ S(n)`, la órbita de `t` contiene
+/-- **Corolario 10 (ii)⇔(iii) en formas**: para `t ∈ S(n)`, la órbita de `t` contiene
 `τ t` si y solo si la forma opuesta `[A, -B, C]` de `Q_t = [A, B, C]` (clase `𝒜⁻¹`) es
 `SL₂(ℤ)`-equivalente a `Q_t` o a `ι Q_t` (es decir `𝒜⁻¹ ∈ {𝒜, Θ𝒜}`). -/
 theorem cor_special_orbit (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 = 1)
@@ -137,7 +137,7 @@ theorem cor_special_orbit (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 
   rw [h1, h2]
   exact or_comm
 
-/-! ## Fase G: longitudes de las órbitas (parte de longitudes de `thm:main`, sin Pic)
+/-! ## Fase G: longitudes de las órbitas (parte de longitudes de Teorema 6, sin Pic)
 
 `L = minimalPeriod phi (toForm t)`, `M = minimalPeriod g t`.  Si el espejo `ι Q_t` está en la
 `Φ`-órbita de `Q_t`, entonces `L = 2 M` y `ι Q_t = Φ^M Q_t` (media vuelta); si no, `L = M`. -/
@@ -214,7 +214,7 @@ lemma phi_iter_eq_dvd {n : ℤ} (hn : ∀ k : ℤ, k ^ 2 ≠ n) (Q : ℤ × ℤ 
   exact (per_dvd phi Q d).1 h3
 
 /-- Con espejo en la `Φ`-órbita: `L = 2 M`, y `Φ^j Q_t = ι Q_t ↔ j ≡ M (mod L)`: el espejo es
-la media vuelta `Φ^M` (nota, `rem:halfturn`). -/
+la media vuelta `Φ^M` (nota, Observación 7). -/
 theorem G_lengths_half (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 = 1)
     (t : ℤ × ℤ × ℤ) (ht : InS n t)
     (hex : ∃ j : ℕ, phi^[j] (toForm t) = iota (toForm t)) :
@@ -291,7 +291,7 @@ theorem G_lengths_half (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 = 1
         Function.minimalPeriod g t % Function.minimalPeriod phi (toForm t) := h
     rw [← hper.iterate_mod_apply j', h', hper.iterate_mod_apply, hMiota]
 
-/-! ## Fase H: `cor:special`, (i) ⇔ (ii) y el enunciado completo -/
+/-! ## Fase H: Corolario 10, (i) ⇔ (ii) y el enunciado completo -/
 
 /-- (i) ⇔ (ii): la órbita de `t` contiene `τ t` si y solo si contiene un punto fijo de `τ` o de
 `windmill` (órbita especial). -/
@@ -327,7 +327,7 @@ theorem cor_special_fixed (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 
       rw [Function.iterate_add_apply, ← h2, ← Function.iterate_succ_apply]
       exact hτN
 
-/-- **Corolario `cor:special`, (i) ⇔ (iii)**: la órbita de `t` es especial (contiene un punto fijo
+/-- **Corolario 10, (i) ⇔ (iii)**: la órbita de `t` es especial (contiene un punto fijo
 de `τ` o de `windmill`) si y solo si `[A, -B, C]` es `SL₂(ℤ)`-equivalente a `Q_t` o a `ι Q_t`. -/
 theorem cor_special_full (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 = 1)
     (t : ℤ × ℤ × ℤ) (ht : InS n t) :
@@ -336,7 +336,7 @@ theorem cor_special_full (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 =
       (∃ a b c d : ℤ, a * d - b * c = 1 ∧ opp (toForm t) = act (iota (toForm t)) a b c d) :=
   (cor_special_fixed n hn h4 t ht).symm.trans (cor_special_orbit n hn h4 t ht)
 
-/-! ## Fase I: toda clase de discriminante `n` corta `Σ(n)` (lema `lem:cz`) -/
+/-! ## Fase I: toda clase de discriminante `n` corta `Σ(n)` (Lema 2) -/
 
 section PhaseI
 
@@ -401,7 +401,7 @@ lemma InS_ofForm (n : ℤ) (S : ℤ × ℤ × ℤ) (hs : simple S) (hd : disc S 
 
 /-- **Todo par `{𝒜, Θ𝒜}` corta `S(n)`**: para toda forma `Q` de discriminante `n` existe
 `t' ∈ S(n)` con `Q_{t'}` equivalente a `Q` o a `ι Q` (`rep` elige entre `R` y `ι R`).  Esto NO es
-`lem:cz` literal; lo literal de `lem:cz` («toda clase corta `Σ(n)`») es `exists_simple_equiv`. -/
+Lema 2 literal; lo literal de Lema 2 («toda clase corta `Σ(n)`») es `exists_simple_equiv`. -/
 theorem exists_InS_equiv {n : ℤ} (hn : ¬ IsSquare n) (hpos : 0 < n) (h4 : n % 4 = 1)
     (Q : ℤ × ℤ × ℤ) (hd : disc Q = n) :
     ∃ t' : ℤ × ℤ × ℤ, InS n t' ∧
@@ -469,7 +469,7 @@ theorem phi_period_pos (n : ℤ) (hn : ∀ k : ℤ, k ^ 2 ≠ n) (h4 : n % 4 = 1
   obtain ⟨N, hNpos, hN⟩ := phi_periodic hn' (toForm t) hs hd
   exact Function.minimalPeriod_pos_of_mem_periodicPts ⟨N, hNpos, hN⟩
 
-/-! ## Fase K: Lema 1 (`lem:dict`, diccionario)
+/-! ## Fase K: Lema 1 (Lema 1, diccionario)
 
 `Σ(n) = {Q | simple Q ∧ disc Q = n}`, `Σ⁺(n) = {Q ∈ Σ(n) | B > 0}`.  Las igualdades
 `ofForm (toForm t) = t` y `toForm (ofForm Q) = Q` son `WindmillFarey.ofForm_toForm` y

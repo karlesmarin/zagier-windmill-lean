@@ -14,11 +14,11 @@ Module `ZagierWindmill/Farey.lean` (namespace `WindmillFarey`; imports only Math
 |---|---|---|
 | `T1_disc`, `T1_simple` | `phi` preserves the discriminant and simple forms (non-square `n`) | Farey map |
 | `T2_invol`, `T2_disc`, `T2_simple`, `T3_comm` | `iota` is an involution, preserves discriminant and simplicity, commutes with `phi` | Lemma 3 (mirror) |
-| `T4_windmill_farey`, `T5_semiconj` | `toForm (g (x,y,z)) = rep (phi (toForm (x,y,z)))`, and the same for any simple `Q` via `rep` | Theorem `thm:fold` |
+| `T4_windmill_farey`, `T5_semiconj` | `toForm (g (x,y,z)) = rep (phi (toForm (x,y,z)))`, and the same for any simple `Q` via `rep` | Theorem 4 |
 | `B1_phi_act` | `phi` is a change of variables of `SL₂(ℤ)` | |
 | `B2_left`, `B2_right` | `phi` is a bijection of simple forms, explicit inverse `phiInv` | |
 | `windmill_windmill`, `B3_g_inj` | `ω` is an involution of `S(n)`; `g` is injective on `S(n)` | |
-| `B4_orbit` | `toForm (g^[k] t) = rep (phi^[k] (toForm t))` | Theorem `thm:fold` (iterated) |
+| `B4_orbit` | `toForm (g^[k] t) = rep (phi^[k] (toForm t))` | Theorem 4 (iterated) |
 | `B5_iter`, `B5_fixed` | `τ` reverses orbits; an orbit containing `τ t` contains a fixed point of `τ` or `ω` | |
 | `B6_cor9` | easy direction of Corollary 9: points of the principal orbit have `toForm t` representing `±1` | Corollary 9 |
 | `L3_iota_act`, `L3_iota_equiv`, `L3_eval` | `iota Q` is `SL₂(ℤ)`-equivalent to `[-A, B, -C]` | Lemma 3 |
@@ -30,9 +30,9 @@ Module `ZagierWindmill/Bridge.lean` (namespace `WindmillBridge`; imports `Farey`
 
 | Lean name | Statement (one line) | Note |
 |---|---|---|
-| `C1_exists_reduced` | every `phi`-cycle of simple forms contains a Gauss-reduced form | Lemma `lem:cz` |
-| `C1_reduced_is_simple` | a Gauss-reduced form with `A > 0` is simple and lies on a `phi`-cycle | Lemma `lem:cz` |
-| `C2_two_steps`, `C2_reductionPerm_sq` | two Gauss reduction steps from a reduced form with `a > 0` are an iterate of `phi` | Lemma `lem:cz` |
+| `C1_exists_reduced` | every `phi`-cycle of simple forms contains a Gauss-reduced form | Lemma 2 |
+| `C1_reduced_is_simple` | a Gauss-reduced form with `A > 0` is simple and lies on a `phi`-cycle | Lemma 2 |
+| `C2_two_steps`, `C2_reductionPerm_sq` | two Gauss reduction steps from a reduced form with `a > 0` are an iterate of `phi` | Lemma 2 |
 | `C3` | two `SL₂(ℤ)`-equivalent simple forms of non-square discriminant `n` lie on the same `phi`-cycle | converse of Choie–Zagier |
 | `Cor9_hard` | hard direction of Corollary 9 (below) | Corollary 9 |
 
